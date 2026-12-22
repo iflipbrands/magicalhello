@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Magical Hello
 
-## Getting Started
+A personalized, live Santa conversation for children. Families buy a $9.99 Santa Pass, activate it on one device, and join a scheduled visit.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open the local URL Next prints. The home page starts the preview journey. No card is charged, and no Santa session is opened.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Launch providers
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- LemonSlice Hosted Pipeline: Santa’s video, lip sync, speech recognition, conversation, and voice. The server calls `POST /api/liveai/rooms` with the Santa `agent_id` only after `LEMONSLICE_API_KEY` and `LEMONSLICE_AGENT_ID` are set. The browser joins the returned Daily room. The API key stays on the server.
+- Stripe: Checkout for the Santa Pass, prepared and not called.
+- Supabase: planned home for codes, appointments, and session records.
+- Email: one confirmation with the activation link and QR code. The vendor is not chosen.
 
-## Learn More
+OpenAI and ElevenLabs are not launch dependencies. Personality and voice are configured on the LemonSlice avatar. See the prompt in `lib/lemonslice/personality.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+A visit is completed only when LemonSlice reports `COMPLETED`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## What to edit
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The pass price, visit length, simultaneous visits, and arrival window live in `lib/config.ts`. Planning rates for LemonSlice Starter live in `lib/provider-costs.ts` and can be edited in the internal `/admin` page. That page is not authenticated. Do not deploy it as the live admin.
 
-## Deploy on Vercel
+No domain or support inbox was configured in the project. Set `NEXT_PUBLIC_SITE_URL` and confirm `supportEmail` before launch.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Still needs approval
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+A LemonSlice Starter plan, the Santa avatar and agent id, a Stripe secret key, a Supabase project, and an email provider. None of those are activated from this repository.

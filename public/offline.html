@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Offline · Magical Hello</title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background:
+          radial-gradient(ellipse at 10% 0%, rgba(166, 132, 61, 0.2), transparent 40%),
+          #fbf6ee;
+        color: #2c1810;
+        font-family: Georgia, "Times New Roman", serif;
+      }
+      main { width: min(28rem, 100%); text-align: center; }
+      img {
+        width: min(16rem, 70vw);
+        aspect-ratio: 1;
+        object-fit: cover;
+        object-position: top;
+        border-radius: 1.5rem;
+        box-shadow: 0 20px 50px rgba(44, 24, 16, 0.16);
+      }
+      h1 { font-size: clamp(2.2rem, 8vw, 3.2rem); line-height: 1.05; font-weight: 560; margin: 1.25rem 0 0.6rem; }
+      p { font-family: ui-sans-serif, system-ui, sans-serif; line-height: 1.6; color: #5c4538; }
+      button {
+        margin-top: 1.25rem;
+        border: 0;
+        border-radius: 1rem;
+        background: #9e1b2e;
+        color: #fbf6ee;
+        font: 700 0.82rem/1 ui-sans-serif, system-ui, sans-serif;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding: 0.95rem 1.2rem;
+        cursor: pointer;
+      }
+      .flakes { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+      .flakes span {
+        position: absolute;
+        top: -8px;
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: white;
+        opacity: 0.7;
+        animation: fall linear infinite;
+      }
+      .flakes span:nth-child(1) { left: 12%; animation-duration: 9s; }
+      .flakes span:nth-child(2) { left: 28%; width: 4px; height: 4px; animation-duration: 12s; animation-delay: -3s; }
+      .flakes span:nth-child(3) { left: 47%; animation-duration: 8s; animation-delay: -1s; }
+      .flakes span:nth-child(4) { left: 66%; width: 5px; height: 5px; animation-duration: 11s; animation-delay: -6s; }
+      .flakes span:nth-child(5) { left: 82%; width: 3px; height: 3px; animation-duration: 13s; animation-delay: -2s; }
+      @keyframes fall { to { transform: translateY(105vh); } }
+      @media (prefers-reduced-motion: reduce) {
+        .flakes { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="flakes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <main>
+      <img src="/images/santa.jpg" alt="Santa Claus seated by the fire" />
+      <h1>The fire is still lit.</h1>
+      <p>Magical Hello needs an internet connection for Santa’s live conversation. Reconnect, then try again. Nothing here is recording your child.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>
