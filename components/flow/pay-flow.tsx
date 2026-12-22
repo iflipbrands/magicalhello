@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckoutStage } from "@/components/flow/checkout-stage";
 import { Button } from "@/components/ui/button";
-import { PreviewNote } from "@/components/ui/preview-note";
+import { Field, TextInput } from "@/components/ui/field";
 import { getCheckoutSnapshot, getServerCheckoutSnapshot, subscribeCheckout } from "@/lib/checkout-draft";
 import { productConfig } from "@/lib/config";
 import { formatMoney } from "@/lib/format";
-import { registerPreviewOrder } from "@/lib/operations/client";
-import { createPreviewPass } from "@/lib/pass-store";
+import { savePaidPass } from "@/lib/pass-store";
+import type { SantaLook } from "@/lib/types";
 
 export function PayFlow() {
   const router = useRouter();
@@ -18,25 +18,95 @@ export function PayFlow() {
   const [terms, setTerms] = useState(false);
   const [guardian, setGuardian] = useState(false);
   const [error, setError] = useState("");
-  const price = formatMoney(productConfig.priceCents);
+  const [paying, setPaying] = useState(false);
+  const [giftCode, setGiftCode] = useState("");
+  const [giftApplied, setGiftApplied] = useState(false);
+  const [checkingGift, setCheckingGift] = useState(false);
+  const price = formatMoney(giftApplied ? 0 : productConfig.priceCents);
   const ready = Boolean(draft?.email && draft.santa);
 
-  function submit(event: FormEvent) {
+  async function applyGift() {
+    setCheckingGift(true);
+    setError("");
+    try {
+      const response = await fetch("/api/checkout/gift/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ giftCode }),
+      });
+      const body = (await response.json()) as { valid?: boolean; code?: string; error?: string };
+      if (!response.ok || !body.valid || !body.code) {
+        setGiftApplied(false);
+        setError(body.error || "That gift card could not be used.");
+        setCheckingGift(false);
+        return;
+      }
+      setGiftCode(body.code);
+      setGiftApplied(true);
+    } catch {
+      setGiftApplied(false);
+      setError("That gift card could not be checked. Please try again.");
+    }
+    setCheckingGift(false);
+  }
+
+  async function submit(event: FormEvent) {
     event.preventDefault();
     if (!draft?.santa) return;
     if (!terms || !guardian) {
       setError("Both boxes need a check before payment.");
       return;
     }
-    const pass = createPreviewPass({
-      email: draft.email,
-      parentName: draft.parentName,
-      location: draft.location,
-      santa: draft.santa,
-      child: null,
-    });
-    void registerPreviewOrder(pass.email, pass.code);
-    router.push("/activate");
+    setPaying(true);
+    setError("");
+    try {
+      if (giftApplied) {
+        const response = await fetch("/api/checkout/gift", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: draft.email,
+            parentName: draft.parentName,
+            location: draft.location,
+            santa: draft.santa,
+            giftCode,
+          }),
+        });
+        const body = (await response.json()) as {
+          error?: string;
+          pass?: { code: string; email: string; parentName: string; location: string; santa: SantaLook };
+        };
+        if (!response.ok || !body.pass) {
+          setError(body.error || "The gift card could not open the waiting room.");
+          setPaying(false);
+          return;
+        }
+        savePaidPass(body.pass);
+        router.push("/waiting");
+        return;
+      }
+
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: draft.email,
+          parentName: draft.parentName,
+          location: draft.location,
+          santa: draft.santa,
+        }),
+      });
+      const body = (await response.json()) as { url?: string; error?: string };
+      if (!response.ok || !body.url) {
+        setError(body.error || "Payment could not open. Please try again.");
+        setPaying(false);
+        return;
+      }
+      window.location.assign(body.url);
+    } catch {
+      setError("Payment could not open. Please try again.");
+      setPaying(false);
+    }
   }
 
   if (!ready || !draft?.santa) {
@@ -57,7 +127,7 @@ export function PayFlow() {
     <CheckoutStage step={2}>
       <h1 className="text-4xl text-balance">Secure payment</h1>
       <p className="mt-3 text-base leading-7 text-ink-soft">
-        After this, you activate the device Santa will call. The date and time come after you activate.
+        After payment, your secret code opens the waiting room. Stay on that page so Santa can call.
       </p>
       <dl className="mt-6 divide-y divide-ink/10 rounded-2xl bg-paper px-4 ring-1 ring-gold/30">
         {[
@@ -77,7 +147,24 @@ export function PayFlow() {
         </div>
       </dl>
       <form onSubmit={submit} className="mt-5 grid gap-4" noValidate>
-        <PreviewNote>This preview does not charge a card. A real payment is confirmed before a code is created.</PreviewNote>
+        <Field label="Gift card code" hint="A gift card covers the whole call. The total goes to zero.">
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <TextInput
+              value={giftCode}
+              onChange={(event) => {
+                setGiftCode(event.target.value.toUpperCase());
+                setGiftApplied(false);
+                setError("");
+              }}
+              placeholder="GIFT-XXXXX"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <Button type="button" variant="secondary" className="sm:w-auto" disabled={checkingGift || !giftCode.trim()} onClick={() => void applyGift()}>
+              {checkingGift ? "Checking" : giftApplied ? "Applied" : "Apply"}
+            </Button>
+          </div>
+        </Field>
         <label className="flex items-start gap-3 text-sm leading-6">
           <input
             type="checkbox"
@@ -109,8 +196,7 @@ export function PayFlow() {
             }}
           />
           <span>
-            I am the parent or guardian. I understand Santa is powered by AI, I will stay with my child, and I will
-            choose the date and time after I activate.
+            I am the parent or guardian. I understand Santa is powered by AI, and I will stay with my child.
           </span>
         </label>
         {error ? <p className="text-sm font-semibold text-red">{error}</p> : null}
@@ -118,14 +204,18 @@ export function PayFlow() {
           <Button href="/purchase" variant="secondary" size="large" className="w-full">
             Back
           </Button>
-          <Button type="submit" size="large" className="w-full">
-            Pay {price}
+          <Button type="submit" size="large" className="w-full" disabled={paying}>
+            {paying ? (giftApplied ? "Opening waiting room" : "Opening payment") : giftApplied ? "Use gift card" : `Pay ${price}`}
           </Button>
         </div>
-        <p className="flex items-center justify-center gap-2 text-sm font-semibold text-ink-soft">
-          Securely paid through
-          <StripeWordmark />
-        </p>
+        {giftApplied ? (
+          <p className="text-center text-sm font-semibold text-pine">This gift card covers the Santa call.</p>
+        ) : (
+          <p className="flex items-center justify-center gap-2 text-sm font-semibold text-ink-soft">
+            Securely paid through
+            <StripeWordmark />
+          </p>
+        )}
       </form>
     </CheckoutStage>
   );

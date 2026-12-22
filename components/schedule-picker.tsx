@@ -144,9 +144,8 @@ export function SchedulePicker({
           <div>
             <h2 className="text-2xl">{mode === "reschedule" ? "Move to this time" : "Your arrival window"}</h2>
             <p className="mt-2 leading-7 text-ink-soft">
-              Open Magical Hello within {arrival} minutes of {slot.label}. If you do not join in that window, the time
-              is released. Magical Hello cannot ring like a phone call if the app is completely closed, so plan to have
-              it open.
+              Open the waiting room {arrival} minutes before {slot.label}. Enter your secret code. If you do not join within {arrival} minutes of the time, the visit is missed. A closed
+              browser will not ring.
             </p>
             {mode === "reschedule" ? (
               <p className="mt-2 leading-7 text-ink-soft">
@@ -163,7 +162,7 @@ export function SchedulePicker({
               onChange={(event) => setAccepted(event.target.checked)}
             />
             <span>
-              I understand we need to open Magical Hello within {arrival} minutes, and that a closed app will not ring.
+              I understand we need to be on the call page {arrival} minutes early, and that a closed browser will not ring.
             </span>
           </label>
           <Button

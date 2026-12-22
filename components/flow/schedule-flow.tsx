@@ -13,7 +13,7 @@ import type { TimeSlot } from "@/lib/types";
 
 export function ScheduleFlow() {
   return (
-    <PassGate need="activated">
+    <PassGate need="pass">
       <ScheduleBody />
     </PassGate>
   );
@@ -24,13 +24,26 @@ function ScheduleBody() {
   const pass = useSyncExternalStore(subscribePass, getPassSnapshot, getServerPassSnapshot);
   if (!pass) return null;
 
-  function confirm(slot: TimeSlot, timeZone: string) {
+  async function confirm(slot: TimeSlot, timeZone: string) {
+    if (!pass) return;
     const appointment = saveAppointment({
       startUtc: slot.startUtc,
       endUtc: slot.endUtc,
       timezone: timeZone,
     });
-    if (appointment) router.push("/review");
+    if (!appointment) return;
+    const response = await fetch("/api/call/appointment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: pass.code,
+        startUtc: appointment.startUtc,
+        endUtc: appointment.endUtc,
+        timezone: appointment.timezone,
+      }),
+    });
+    if (!response.ok) return;
+    router.push("/review");
   }
 
   return (
@@ -40,7 +53,7 @@ function ScheduleBody() {
         backHref="/activate"
         backLabel="Back"
         title="Choose a date and time"
-        lede="This device is activated, so this is where Santa will call."
+        lede="Keep your code secret. Five minutes before the visit, open the waiting room and enter the code."
       />
       {pass.appointment ? (
         <div className="mt-6 rounded-[1.5rem] bg-paper p-5 ring-1 ring-gold/40">

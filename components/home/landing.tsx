@@ -1,7 +1,11 @@
+import { Suspense } from "react";
 import Image from "next/image";
+import { connection } from "next/server";
 import { productConfig } from "@/lib/config";
 import { formatMoney } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { defaultHomepageNotes, type HomepageNote } from "@/lib/homepage-notes";
+import { homepageTestimonials } from "@/lib/operations/store";
 
 const kicker = "text-xs font-semibold uppercase tracking-[0.18em]";
 const heading = "mt-3 text-4xl text-balance sm:text-5xl";
@@ -25,42 +29,24 @@ const steps: {
   },
   {
     number: "Step 2",
-    title: "Pay and activate",
-    body: "Pay once for the conversation. A private code arrives, and you activate it on the phone or computer where you want Santa to call.",
+    title: "Pay and get your code",
+    body: "Pay once for the conversation. A private code arrives. Keep that code secret. After payment, the waiting room opens.",
     image: "/images/pay-phone-bow.jpg",
     alt: "A phone showing payment confirmed, $9.99, and the code HELLO-7K2P9, with a velvet bow and ornaments",
   },
   {
     number: "Step 3",
     title: "Choose date & time",
-    body: "After you activate, pick the day and the time. Santa calls that device when the visit begins, and a parent stays close.",
+    body: "Wait in line if a Santa is free, or pick a day and time. A parent stays close.",
     image: "/images/schedule-on-laptop.jpg",
     alt: "A laptop showing days in December and a 1:30 PM time chosen",
   },
   {
     number: "Step 4",
     title: "Receive your call",
-    body: "When the time comes, Santa calls. Your child can talk, share a wish, and hear Santa answer. Four minutes, with you right there.",
+    body: "Enter your code on a phone, tablet, or computer. Santa joins when you answer. Four minutes, with you right there.",
     image: "/images/dad-daughter-back.jpg",
     alt: "A father and daughter smiling at the back of a phone",
-  },
-];
-
-const notes = [
-  {
-    quote: "She talked the whole time. Santa answered her, not a script.",
-    name: "Jamie M.",
-    by: "Parent of a 6 year old",
-  },
-  {
-    quote: "We chose a time after dinner. Four minutes, and she is still smiling about it.",
-    name: "Edgar S.",
-    by: "Parent of a 4 year old",
-  },
-  {
-    quote: "I stayed right there. It felt special, and it stayed small.",
-    name: "Tamika W.",
-    by: "Parent of a 7 year old",
   },
 ];
 
@@ -182,7 +168,7 @@ export function LandingPage() {
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-pine-deep via-pine-deep/75 to-transparent px-3 pb-3 pt-12">
                       <p className={`${kicker} text-gold-soft`}>Video Call</p>
-                      <p className="mt-1 text-xl text-cream">Santa Clause</p>
+                      <p className="mt-1 text-xl text-cream">Santa Claus</p>
                     </div>
                   </div>
                 </div>
@@ -193,15 +179,33 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="pt-6 pb-16 lg:pt-8 lg:pb-20" aria-labelledby="notes-heading">
-        <div className="wrap">
-          <p className={`${kicker} text-red`}>Testimonials</p>
-          <h2 id="notes-heading" className={heading}>
-            What people are saying...
-          </h2>
+      <Suspense fallback={<Testimonials notes={defaultHomepageNotes} />}>
+        <LiveTestimonials />
+      </Suspense>
+    </>
+  );
+}
+
+async function LiveTestimonials() {
+  await connection();
+  const notes = await homepageTestimonials();
+  return <Testimonials notes={notes} />;
+}
+
+function Testimonials({ notes }: { notes: HomepageNote[] }) {
+  return (
+    <section className="pt-6 pb-16 lg:pt-8 lg:pb-20" aria-labelledby="notes-heading">
+      <div className="wrap">
+        <p className={`${kicker} text-red`}>Testimonials</p>
+        <h2 id="notes-heading" className={heading}>
+          What people are saying...
+        </h2>
+        {notes.length === 0 ? (
+          <p className="mt-8 text-lg leading-8 text-ink-soft">Family notes will show here.</p>
+        ) : (
           <ul className="mt-8 grid gap-6 lg:grid-cols-3">
             {notes.map((note) => (
-              <li key={note.name} className="flex flex-col rounded-3xl bg-paper px-6 py-7 shadow-[0_18px_40px_rgba(44,24,16,0.06)] sm:px-7">
+              <li key={note.id} className="flex flex-col rounded-3xl bg-paper px-6 py-7 shadow-[0_18px_40px_rgba(44,24,16,0.06)] sm:px-7">
                 <p className="font-display text-[1.35rem] leading-snug">&ldquo;{note.quote}&rdquo;</p>
                 <p className="mt-auto pt-5 text-sm font-semibold">
                   <span className="text-red">{note.name}</span>
@@ -210,13 +214,13 @@ export function LandingPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-10 flex justify-center">
-            <Button href="/purchase" size="large">
-              Talk to Santa
-            </Button>
-          </div>
+        )}
+        <div className="mt-10 flex justify-center">
+          <Button href="/purchase" size="large">
+            Talk to Santa
+          </Button>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

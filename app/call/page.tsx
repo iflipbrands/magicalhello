@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { CallScreen } from "@/components/flow/call-screen";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = { title: "With Santa" };
 
 export default function CallPage() {
-  return <CallScreen />;
+  redirect("/waiting");
 }

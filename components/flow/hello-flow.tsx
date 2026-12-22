@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import { FlowIntro } from "@/components/flow/flow-intro";
 import { PassGate } from "@/components/pass-gate";
 import { Button } from "@/components/ui/button";
+import { productConfig } from "@/lib/config";
 import { formatAppointment } from "@/lib/format";
 import { getPassSnapshot, getServerPassSnapshot, subscribePass } from "@/lib/pass-store";
 
@@ -28,7 +29,7 @@ function BookedCall() {
         backLabel="Review details"
         eyebrow="Booked"
         title="The call is booked"
-        lede="Your visit with Santa is on the calendar. Open Magical Hello on this device when it is time."
+        lede="Your visit with Santa is on the calendar. Five minutes before the time, open the waiting room and enter your secret code."
       />
       <div className="mt-8 overflow-hidden rounded-[1.8rem] bg-pine text-cream shadow-[0_24px_60px_rgba(20,56,46,0.18)]">
         <Image
@@ -48,15 +49,21 @@ function BookedCall() {
           <p className="mt-2 font-display text-3xl sm:text-4xl">Calling from the North Pole</p>
           <p className="mt-4 text-lg">{formatAppointment(appointment.startUtc, appointment.timezone)}</p>
           <p className="mt-2 text-sm leading-6 text-cream/75">
-            4 minute call. Arrive within 10 minutes. Parent must supervise.
+            4 minute call. Be on the call page 5 minutes early. Parent must supervise.
           </p>
         </div>
       </div>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <Button href="/call">Open the call page</Button>
         <Button href={`/reschedule?token=${appointment.token}`} variant="secondary">
           Change the time
         </Button>
       </div>
+      <p className="mt-4 text-sm leading-6 text-ink-soft">
+        Santa does not ring a closed phone or computer. Stay on the call page. When it is time, the incoming call appears
+        there. The reminder email is not connected yet, so open the page {productConfig.session.arrivalWindowMinutes} minutes
+        early.
+      </p>
     </section>
   );
 }

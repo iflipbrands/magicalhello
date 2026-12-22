@@ -18,6 +18,50 @@
   --foreground: var(--ink);
 }
 
+@keyframes snow-come-in {
+  from {
+    transform: translateY(46%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.snow-bank {
+  animation: snow-come-in 1.4s ease-out both;
+}
+
+@keyframes wait-line-move {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 2.5rem 0;
+  }
+}
+
+.wait-line {
+  background-color: var(--gold-soft);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0,
+    rgba(255, 255, 255, 0.55) 40%,
+    rgba(255, 255, 255, 0.08) 80%
+  );
+  background-size: 2.5rem 100%;
+  animation: wait-line-move 1.1s linear infinite;
+  transition: width 700ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-bank,
+  .wait-line {
+    animation: none;
+  }
+}
+
 @theme inline {
   --color-cream: var(--cream);
   --color-cream-deep: var(--cream-deep);
@@ -285,6 +329,101 @@ html[data-motion="still"] .phone-ring-5 {
 }
 
 html[data-motion="still"] .phone-jiggle {
+  animation: none;
+}
+
+@keyframes phone-vibrate {
+  0%,
+  16%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  2% {
+    transform: translate3d(-1.5px, 0.5px, 0) rotate(-0.55deg);
+  }
+  4% {
+    transform: translate3d(1.6px, -0.4px, 0) rotate(0.6deg);
+  }
+  6% {
+    transform: translate3d(-1.3px, 0.3px, 0) rotate(-0.45deg);
+  }
+  8% {
+    transform: translate3d(1.2px, -0.3px, 0) rotate(0.4deg);
+  }
+  10% {
+    transform: translate3d(-0.8px, 0.2px, 0) rotate(-0.25deg);
+  }
+  12% {
+    transform: translate3d(0.7px, 0, 0) rotate(0.2deg);
+  }
+  14% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+.phone-vibrate {
+  animation: phone-vibrate 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-vibrate {
+    animation: none;
+  }
+}
+
+html[data-motion="still"] .phone-vibrate {
+  animation: none;
+}
+
+.call-static {
+  opacity: 0.261;
+  mix-blend-mode: normal;
+  image-rendering: pixelated;
+}
+
+.call-scanlines {
+  opacity: 0.351;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.28) 0,
+      rgba(255, 255, 255, 0.28) 1px,
+      rgba(0, 0, 0, 0.22) 1px,
+      rgba(0, 0, 0, 0.22) 3px
+    ),
+    linear-gradient(180deg, rgba(8, 18, 16, 0.2), transparent 18%, transparent 82%, rgba(8, 18, 16, 0.28));
+  mix-blend-mode: normal;
+  animation: call-scan-move 1.7s linear infinite;
+}
+
+@keyframes call-scan-move {
+  0% {
+    background-position: 0 0, 0 0;
+  }
+  22% {
+    background-position: 0 1px, 0 0;
+  }
+  41% {
+    background-position: 0 0, 0 0;
+  }
+  63% {
+    background-position: 0 2px, 0 0;
+  }
+  81% {
+    background-position: 0 1px, 0 0;
+  }
+  100% {
+    background-position: 0 3px, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-scanlines {
+    animation: none;
+  }
+}
+
+html[data-motion="still"] .call-scanlines {
   animation: none;
 }
 

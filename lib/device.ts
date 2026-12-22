@@ -14,17 +14,21 @@ export function detectPlatform(): Platform {
   return "desktop";
 }
 
-/** Phone Santa is portrait. Tablet and computer Santa is 16:9, even if the window is narrow. */
-export type SantaFrame = "portrait" | "wide";
+const PHONE_FRAME_QUERY = "(min-width: 768px) and (min-height: 600px)";
 
-export function santaFrame(): SantaFrame {
-  if (typeof window === "undefined") return "portrait";
-  if (isIpad()) return "wide";
-  const platform = detectPlatform();
-  if (platform === "desktop") return "wide";
-  const shortSide = Math.min(window.screen.width, window.screen.height);
-  if (platform === "android" && shortSide >= 768) return "wide";
-  return "portrait";
+/** Tablet and computer show the 9:16 call inside a phone. A real phone fills the screen. */
+export function subscribePhoneFrame(listener: () => void) {
+  const media = window.matchMedia(PHONE_FRAME_QUERY);
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
+
+export function getPhoneFrameSnapshot() {
+  return window.matchMedia(PHONE_FRAME_QUERY).matches;
+}
+
+export function getServerPhoneFrameSnapshot() {
+  return false;
 }
 
 export function describeDevice() {

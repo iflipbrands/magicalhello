@@ -8,7 +8,7 @@ export default function SupportPage() {
   return (
     <LegalPage
       title="Support"
-      lede="Write to us with your activation code if a pass, a time, or a device needs help. Please do not send a child’s full name, address, school, or a recording."
+      lede="Write to us with your secret code if a pass, a time, or a call needs help. Please do not send a child’s full name, address, school, or a recording."
     >
       <h2>Contact</h2>
       <p>
@@ -20,11 +20,11 @@ export default function SupportPage() {
       </p>
       <h2>What we can help with</h2>
       <ul>
-        <li>A receipt or activation code that did not arrive, once email is connected.</li>
+        <li>A payment that went through, if the waiting room did not open.</li>
         <li>A scheduled time, including the arrival window and rescheduling.</li>
-        <li>A code that was activated on the wrong device. Customers cannot reset a code themselves.</li>
+        <li>A code that cannot start the call. Staff can give another try when the visit did not work.</li>
       </ul>
-      <p>The live Santa video and payment are not connected in this preview.</p>
+      <p>A Santa Pass is created after Stripe confirms payment. After payment, the waiting room shows the secret code.</p>
     </LegalPage>
   );
 }

@@ -17,11 +17,11 @@ export default function TermsPage() {
         A Santa Pass is a live, AI-powered conversation of {length}. Santa listens and responds. He does not
         promise that a particular gift will arrive. A parent or guardian starts the visit and stays with the child.
       </p>
-      <h2>One device</h2>
+      <h2>The secret code</h2>
       <p>
-        Each activation code works on one device. Activating it ties the pass to that device. Customers cannot
-        transfer, reset, or deactivate a code. If Magical Hello releases a code, staff do it from a private admin tool
-        and record the reason.
+        Each Santa Pass has a secret code. Keep it private and do not share it. On the waiting room, the family enters
+        that code. The call works on a phone, tablet, or computer. If Magical Hello turns a code off, staff do it from a
+        private admin tool and record the reason.
       </p>
       <h2>Appointments</h2>
       <p>
@@ -32,8 +32,8 @@ export default function TermsPage() {
         is confirmed, and it is not guaranteed after you give it up.
       </p>
       <p>
-        Magical Hello can remind you and can notify you when the app is allowed to, but it cannot reliably ring like a
-        phone call when it is completely closed. Please open Magical Hello at the scheduled time.
+        Magical Hello cannot ring like a phone call when the browser is closed. Please open the call page five minutes
+        before the scheduled time.
       </p>
       <h2>Payment</h2>
       <p>
@@ -43,8 +43,8 @@ export default function TermsPage() {
       </p>
       <h2>This preview</h2>
       <p>
-        This preview does not take payment and does not create a paid Santa Pass. Preview codes and times are saved
-        on this device only. They do not reserve a seat for other families.
+        Payment is handled by Stripe. A Santa Pass code is created only after Stripe confirms payment. Times saved
+        on this device do not reserve a seat for other families until the schedule is connected.
       </p>
       <p>
         Questions: {productConfig.supportEmail}. Last updated December 16, 2026.

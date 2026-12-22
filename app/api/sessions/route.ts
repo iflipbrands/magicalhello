@@ -4,7 +4,6 @@ import {
   missingSantaMessage,
   santaAgentReady,
   terminateHostedSession,
-  type SantaFrame,
   type SantaLook,
 } from "@/lib/lemonslice/server";
 import { addLine, closeVisit, openVisit, rememberProviderSession } from "@/lib/operations/store";
@@ -20,23 +19,21 @@ export async function POST(request: Request) {
     text?: string;
     status?: string;
     note?: string;
-    frame?: string;
     santa?: string;
   } | null;
   const code = body?.code?.trim().toUpperCase() ?? "";
   if (!code) return Response.json({ error: "Missing code." }, { status: 400 });
 
   if (body?.action === "connect") {
-    const frame: SantaFrame | null = body.frame === "wide" || body.frame === "portrait" ? body.frame : null;
     const look: SantaLook | null = body.santa === "black" || body.santa === "classic" ? body.santa : null;
-    if (!frame || !look) return Response.json({ error: "Choose the Santa and the device shape." }, { status: 400 });
-    if (!santaAgentReady(look, frame)) {
-      return Response.json({ error: missingSantaMessage(look, frame) }, { status: 503 });
+    if (!look) return Response.json({ error: "Choose Santa before the call." }, { status: 400 });
+    if (!santaAgentReady(look)) {
+      return Response.json({ error: missingSantaMessage(look) }, { status: 503 });
     }
     const opened = await openVisit(code);
     if ("error" in opened) return Response.json(opened, { status: 409 });
     try {
-      const room = await createHostedSession(frame, look);
+      const room = await createHostedSession(look);
       await rememberProviderSession(opened.visit.id, room.sessionId);
       return Response.json({
         visitId: opened.visit.id,

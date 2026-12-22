@@ -6,7 +6,7 @@ export const faqItems = [
   {
     question: "How does Magical Hello work?",
     answer:
-      "Share your basic details, choose Santa, pay, and receive a private code. On a phone, install Magical Hello. Then activate and choose a time. A visit cannot start within five minutes of purchase.",
+      "Share your basic details, choose Santa, pay, and receive a private code. Keep that code secret. After payment you wait in line for Santa, or you schedule a call. Three visits can run at once. Each visit is up to four minutes.",
   },
   {
     question: "Is this a live conversation?",
@@ -21,12 +21,12 @@ export const faqItems = [
   {
     question: "Can we talk to Santa immediately?",
     answer:
-      "Visits are by appointment. There is no waiting room and no walk-up line. Choose an open time, then open Magical Hello when that visit is approaching.",
+      "Yes, if a Santa room is free. Only three visits can run at once. If all three are talking, the waiting room shows how many minutes until Santa. You can stay in line, or schedule a call for later.",
   },
   {
     question: "Can I schedule a call?",
     answer:
-      "Yes! Choose from available dates and times. You'll receive a confirmation and reminder. Please open Magical Hello when your scheduled visit is approaching.",
+      "Yes! Choose from available dates and times. Please open the waiting room five minutes before the scheduled visit.",
   },
   {
     question: "What happens if I miss my scheduled time?",
@@ -38,14 +38,19 @@ export const faqItems = [
       "Yes. You can choose another available time through your scheduling link. Your new time will depend on availability, so your original time is not guaranteed once changed.",
   },
   {
-    question: "Can I use my activation code on multiple devices?",
+    question: "Can I give a Santa call as a gift?",
     answer:
-      "No. Each code can be activated on one device only. Once activated, it stays on that device. Please choose carefully before activating.",
+      "Yes. A gift card code can be entered on the payment page. The total goes to zero, and the family receives their own secret Santa Pass code.",
+  },
+  {
+    question: "Can I use my code on a phone, tablet, or computer?",
+    answer:
+      "Yes. The code is secret. Enter the code in the waiting room. The same Santa call works on a phone, tablet, or computer. Please do not share the code.",
   },
   {
     question: "What devices can I use?",
     answer:
-      "Magical Hello is designed for phones and tablets, and can also be accessed on supported desktop browsers.",
+      "You can use a phone, a tablet, or a computer in the browser. Magical Hello is a mobile-friendly website. You do not need to install an app.",
   },
   {
     question: "Is Magical Hello powered by AI?",

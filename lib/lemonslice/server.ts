@@ -29,7 +29,6 @@ export type HostedSession = {
   endedReason: string | null;
 };
 
-export type SantaFrame = "portrait" | "wide";
 export type SantaLook = "classic" | "black";
 
 export function lemonSliceConfigured() {
@@ -37,15 +36,13 @@ export function lemonSliceConfigured() {
 }
 
 /** Static env reads so Next includes each agent id. Never send these to the browser. */
-export function santaAgentId(look: SantaLook, frame: SantaFrame) {
-  if (look === "black" && frame === "wide") return process.env.LEMONSLICE_AGENT_ID_BLACK_WIDE;
+export function santaAgentId(look: SantaLook) {
   if (look === "black") return process.env.LEMONSLICE_AGENT_ID_BLACK;
-  if (frame === "wide") return process.env.LEMONSLICE_AGENT_ID_WIDE;
   return process.env.LEMONSLICE_AGENT_ID;
 }
 
-export function santaAgentReady(look: SantaLook, frame: SantaFrame) {
-  return Boolean(process.env.LEMONSLICE_API_KEY && santaAgentId(look, frame));
+export function santaAgentReady(look: SantaLook) {
+  return Boolean(process.env.LEMONSLICE_API_KEY && santaAgentId(look));
 }
 
 function assertServer() {
@@ -79,16 +76,15 @@ async function lemonFetch(url: string, init?: RequestInit) {
   return body;
 }
 
-export function missingSantaMessage(look: SantaLook, frame: SantaFrame) {
+export function missingSantaMessage(look: SantaLook) {
   const who = look === "black" ? "Black Santa" : "Traditional Santa";
-  const shape = frame === "wide" ? "16:9" : "portrait";
-  return `The ${shape} ${who} is not connected yet.`;
+  return `${who} is not connected yet.`;
 }
 
-export async function createHostedSession(frame: SantaFrame = "portrait", look: SantaLook = "classic"): Promise<HostedRoom> {
-  const agentId = santaAgentId(look, frame);
+export async function createHostedSession(look: SantaLook = "classic"): Promise<HostedRoom> {
+  const agentId = santaAgentId(look);
   if (!agentId) {
-    throw new Error(missingSantaMessage(look, frame));
+    throw new Error(missingSantaMessage(look));
   }
   const body = (await lemonFetch(ROOMS_URL, {
     method: "POST",

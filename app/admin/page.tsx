@@ -3,9 +3,8 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { AdminLogin, SignOutButton } from "@/components/admin/admin-login";
-import { AdminTabs } from "@/components/admin/admin-tabs";
+import { AdminDesk } from "@/components/admin/admin-desk";
 import { CostDashboard } from "@/components/admin/cost-dashboard";
-import { OrdersPanel } from "@/components/admin/orders-panel";
 import { adminCookieName, sessionTokenValid } from "@/lib/admin-session";
 import { productConfig } from "@/lib/config";
 import { santaAvatarPrompt, santaSceneOptions } from "@/lib/lemonslice/personality";
@@ -17,15 +16,13 @@ export const metadata: Metadata = {
 
 const checks = [
   ["LemonSlice API key", Boolean(process.env.LEMONSLICE_API_KEY)],
-  ["Traditional Santa portrait", Boolean(process.env.LEMONSLICE_AGENT_ID)],
-  ["Traditional Santa wide", Boolean(process.env.LEMONSLICE_AGENT_ID_WIDE)],
-  ["Black Santa portrait", Boolean(process.env.LEMONSLICE_AGENT_ID_BLACK)],
-  ["Black Santa wide", Boolean(process.env.LEMONSLICE_AGENT_ID_BLACK_WIDE)],
+  ["Traditional Santa", Boolean(process.env.LEMONSLICE_AGENT_ID)],
+  ["Black Santa", Boolean(process.env.LEMONSLICE_AGENT_ID_BLACK)],
   ["Stripe secret key", Boolean(process.env.STRIPE_SECRET_KEY)],
   ["Stripe webhook secret", Boolean(process.env.STRIPE_WEBHOOK_SECRET)],
   ["Supabase URL", Boolean(process.env.SUPABASE_URL)],
   ["Supabase service role", Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)],
-  ["Transactional email", Boolean(process.env.EMAIL_API_KEY)],
+  ["Transactional email", Boolean(process.env.BREVO_API_KEY && process.env.EMAIL_FROM)],
 ] as const;
 
 export default function AdminPage() {
@@ -44,17 +41,17 @@ async function AdminGate() {
   }
 
   return (
-    <section className="wrap max-w-4xl py-8 sm:py-14">
+    <section className="wrap max-w-6xl py-8 sm:py-14">
       <div className="flex items-end justify-between gap-4">
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-red">Internal</p>
         <SignOutButton />
       </div>
       <h1 className="mt-3 text-4xl text-balance sm:text-5xl">Santa operations</h1>
       <p className="mt-4 max-w-2xl leading-7 text-ink-soft">
-        Signed in. Orders, visits, costs, and Santa’s setup are in the sections below.
+        Signed in. Live rooms, payments, codes, gift cards, problems, testimonials, costs, and Santa’s setup are in the
+        sections below.
       </p>
-      <AdminTabs
-        orders={<OrdersPanel />}
+      <AdminDesk
         costs={<CostDashboard />}
         santa={
           <>

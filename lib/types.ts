@@ -16,13 +16,13 @@ export type PreviewAppointment = {
 };
 
 /**
- * Browser-only preview of a Santa Pass.
- * A paid pass will be created on the server after Stripe confirms payment.
+ * A Santa Pass saved in this browser after checkout.
+ * A paid pass is created on the server after Stripe confirms payment.
  */
 export type SantaLook = "classic" | "black";
 
 export type StoredPass = {
-  preview: true;
+  preview: boolean;
   code: string;
   email: string;
   parentName?: string;

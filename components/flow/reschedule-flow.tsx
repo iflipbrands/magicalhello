@@ -44,7 +44,18 @@ function RescheduleBody() {
       endUtc: slot.endUtc,
       timezone: timeZone,
     });
-    if (next) setSaved(next);
+    if (!next || !pass) return;
+    void fetch("/api/call/appointment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: pass.code,
+        startUtc: next.startUtc,
+        endUtc: next.endUtc,
+        timezone: next.timezone,
+      }),
+    });
+    setSaved(next);
   }
 
   if (saved) {

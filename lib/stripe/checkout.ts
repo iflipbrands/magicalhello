@@ -1,50 +1,84 @@
 /**
- * Stripe Checkout, prepared and not called.
- * A charge starts only after STRIPE_SECRET_KEY is approved and this function
- * is wired to the purchase button. The secret never reaches the browser.
- *
- * POST https://api.stripe.com/v1/checkout/sessions
- * mode=payment, one Santa Pass line at productConfig.priceCents.
+ * Stripe Checkout for one Santa Pass.
+ * The secret key stays on the server. A code is created only after payment is confirmed.
  */
 
 import { productConfig } from "@/lib/config";
+import { checkoutBranding, stripeCheckoutBrand } from "@/lib/stripe/branding";
+import { stripeClient } from "@/lib/stripe/client";
+import type { SantaLook } from "@/lib/types";
 
-export function stripeConfigured() {
-  return Boolean(process.env.STRIPE_SECRET_KEY);
+const letters = "abcdefghijklmnopqrstuvwxyz";
+
+function integrationIdentifier() {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  let suffix = "";
+  for (const byte of bytes) suffix += letters[byte % letters.length];
+  return `magicalhello_${suffix}`;
 }
 
-export async function createSantaPassCheckout(input: { email: string; siteUrl: string }) {
-  if (typeof window !== "undefined") {
-    throw new Error("Stripe checkout stays on the server.");
-  }
-  const secret = process.env.STRIPE_SECRET_KEY;
-  if (!secret) {
-    throw new Error("Set STRIPE_SECRET_KEY before accepting payment.");
-  }
-
-  const body = new URLSearchParams({
-    mode: "payment",
-    customer_email: input.email,
-    "line_items[0][quantity]": "1",
-    "line_items[0][price_data][currency]": productConfig.currency,
-    "line_items[0][price_data][unit_amount]": String(productConfig.priceCents),
-    "line_items[0][price_data][product_data][name]": "Magical Hello Santa Pass",
-    success_url: `${input.siteUrl}/pass?checkout={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${input.siteUrl}/purchase`,
-  });
-
-  const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${secret}`,
-      "Content-Type": "application/x-www-form-urlencoded",
+export async function createSantaPassCheckout(input: {
+  checkoutId: string;
+  email: string;
+  parentName: string;
+  location: string;
+  santa: SantaLook;
+  siteUrl: string;
+}) {
+  const stripe = stripeClient();
+  const brand = await stripeCheckoutBrand(stripe, input.santa);
+  const session = await stripe.checkout.sessions.create(
+    {
+      mode: "payment",
+      ui_mode: "hosted_page",
+      managed_payments: { enabled: false },
+      customer_email: input.email,
+      client_reference_id: input.checkoutId,
+      integration_identifier: integrationIdentifier(),
+      metadata: {
+        checkout_id: input.checkoutId,
+        parent_name: input.parentName,
+        postal_code: input.location,
+        santa: input.santa,
+      },
+      branding_settings: {
+        ...checkoutBranding,
+        ...(brand.logoFileId ? { logo: { type: "file" as const, file: brand.logoFileId } } : {}),
+      },
+      custom_text: {
+        submit: {
+          message: "After payment, your secret code opens the waiting room for Santa.",
+        },
+      },
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: productConfig.currency,
+            unit_amount: productConfig.priceCents,
+            product_data: {
+              name: "Magical Hello Santa Pass",
+              description:
+                "Enjoy a four-minute conversation with Santa. One call that you and your child will always remember.",
+              ...(brand.imageUrl ? { images: [brand.imageUrl] } : {}),
+            },
+          },
+        },
+      ],
+      success_url: `${input.siteUrl}/waiting?checkout={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${input.siteUrl}/pay`,
     },
-    body,
-  });
+    { idempotencyKey: input.checkoutId },
+  );
 
-  const payload = (await response.json()) as { url?: string; error?: { message?: string } };
-  if (!response.ok || !payload.url) {
-    throw new Error(payload.error?.message || "Stripe did not open checkout.");
+  if (!session.url) {
+    throw new Error("Stripe did not open checkout.");
   }
-  return { url: payload.url };
+  return { id: session.id, url: session.url };
+}
+
+export async function retrieveCheckoutSession(sessionId: string) {
+  const stripe = stripeClient();
+  return stripe.checkout.sessions.retrieve(sessionId);
 }

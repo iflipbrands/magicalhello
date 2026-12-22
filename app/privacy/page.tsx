@@ -42,9 +42,9 @@ export default function PrivacyPage() {
       </p>
       <h2>This preview</h2>
       <p>
-        The preview does not send the form to a Magical Hello server. The pass and device id stay in
-        this browser’s local storage. You can discard the preview on the purchase screen or clear the site data in the
-        browser. No card is charged, and no audio is recorded.
+        Payment is sent to Stripe. Magical Hello keeps the parent name, email, zip code, Santa choice, and the
+        activation code needed for the visit. The pass and device id also stay in this browser’s local storage.
+        No audio is recorded.
       </p>
       <p>Last updated December 16, 2026.</p>
     </LegalPage>

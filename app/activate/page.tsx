@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
-import { ActivateFlow } from "@/components/flow/activate-flow";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Activate" };
-
-export default function ActivatePage() {
-  return <ActivateFlow />;
+export default async function ActivatePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ checkout?: string }>;
+}) {
+  const checkout = (await searchParams).checkout?.trim();
+  redirect(checkout ? `/waiting?checkout=${encodeURIComponent(checkout)}` : "/waiting");
 }

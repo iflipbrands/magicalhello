@@ -11,7 +11,7 @@ const talkLabel = "Talk to Santa";
 const links = [
   { href: "/#how-it-works", label: "How It Works" },
   { href: "/#experience", label: "The Conversation" },
-  { href: "/questions", label: "Questions" },
+  { href: "/questions", label: "FAQs" },
 ];
 
 export function SiteHeader() {

@@ -12,7 +12,7 @@ function parse(raw: string | null): StoredPass | null {
   if (!raw) return null;
   try {
     const value = JSON.parse(raw) as StoredPass;
-    if (!value || value.preview !== true || typeof value.code !== "string") return null;
+    if (!value || typeof value.preview !== "boolean" || typeof value.code !== "string") return null;
     return value;
   } catch {
     return null;
@@ -93,6 +93,71 @@ export function createPreviewPass(input: {
     child: input.child ?? null,
     consentAt: null,
     appointment: null,
+    queueJoinedAt: null,
+  };
+  emit(pass);
+  return pass;
+}
+
+export function savePaidPass(input: {
+  code: string;
+  email: string;
+  parentName: string;
+  location: string;
+  santa: SantaLook;
+}) {
+  const pass: StoredPass = {
+    preview: false,
+    code: input.code,
+    email: input.email.trim(),
+    parentName: input.parentName.trim(),
+    location: input.location.trim(),
+    santa: input.santa,
+    createdAt: new Date().toISOString(),
+    deviceId: null,
+    deviceLabel: null,
+    activatedAt: null,
+    child: null,
+    consentAt: null,
+    appointment: null,
+    queueJoinedAt: null,
+  };
+  emit(pass);
+  return pass;
+}
+
+export function restorePass(input: {
+  code: string;
+  santa: SantaLook;
+  parentName: string;
+  location: string;
+  consentAt: string | null;
+  appointmentStartUtc: string | null;
+  appointmentEndUtc: string | null;
+  appointmentTimezone: string | null;
+}) {
+  const pass: StoredPass = {
+    preview: false,
+    code: input.code,
+    email: "",
+    parentName: input.parentName,
+    location: input.location,
+    santa: input.santa,
+    createdAt: new Date().toISOString(),
+    deviceId: null,
+    deviceLabel: null,
+    activatedAt: null,
+    child: null,
+    consentAt: input.consentAt,
+    appointment:
+      input.appointmentStartUtc && input.appointmentEndUtc && input.appointmentTimezone
+        ? {
+            startUtc: input.appointmentStartUtc,
+            endUtc: input.appointmentEndUtc,
+            timezone: input.appointmentTimezone,
+            token: crypto.randomUUID(),
+          }
+        : null,
     queueJoinedAt: null,
   };
   emit(pass);

@@ -1,19 +1,88 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSearchParams } from "next/navigation";
 import { FlowIntro } from "@/components/flow/flow-intro";
 import { PassGate } from "@/components/pass-gate";
 import { Button } from "@/components/ui/button";
-import { PreviewNote } from "@/components/ui/preview-note";
 import { detectPlatform } from "@/lib/device";
 import { registerPreviewOrder, syncOrderDetails } from "@/lib/operations/client";
-import { getPassSnapshot, getServerPassSnapshot, subscribePass } from "@/lib/pass-store";
+import { getPassSnapshot, getServerPassSnapshot, savePaidPass, subscribePass } from "@/lib/pass-store";
+import type { SantaLook } from "@/lib/types";
 
 export function PassReady() {
+  const params = useSearchParams();
+  const checkoutId = params.get("checkout");
+  if (checkoutId) return <PaidReturn sessionId={checkoutId} />;
   return (
     <PassGate need="pass">
       <PassReadyBody />
     </PassGate>
+  );
+}
+
+function PaidReturn({ sessionId }: { sessionId: string }) {
+  const [message, setMessage] = useState("Confirming your payment…");
+
+  useEffect(() => {
+    let stopped = false;
+    let tries = 0;
+
+    async function check() {
+      tries += 1;
+      try {
+        const response = await fetch(`/api/checkout/status?session_id=${encodeURIComponent(sessionId)}`);
+        const body = (await response.json()) as {
+          status?: string;
+          error?: string;
+          pass?: { code: string; email: string; parentName: string; location: string; santa: SantaLook };
+        };
+        if (stopped) return;
+        if (body.status === "paid" && body.pass) {
+          savePaidPass(body.pass);
+          return;
+        }
+        if (body.status === "failed") {
+          setMessage("This payment did not finish. You can return to payment and try again.");
+          return;
+        }
+        if (body.error) {
+          setMessage(body.error);
+          return;
+        }
+        if (tries < 20) {
+          window.setTimeout(() => void check(), 1500);
+          return;
+        }
+        setMessage("Payment is still being confirmed. Keep this page open, or refresh in a moment.");
+      } catch {
+        if (!stopped) setMessage("Payment could not be confirmed yet. Refresh this page in a moment.");
+      }
+    }
+
+    void check();
+    return () => {
+      stopped = true;
+    };
+  }, [sessionId]);
+
+  const pass = useSyncExternalStore(subscribePass, getPassSnapshot, getServerPassSnapshot);
+  if (pass && !pass.preview) {
+    return (
+      <PassGate need="pass">
+        <PassReadyBody />
+      </PassGate>
+    );
+  }
+
+  return (
+    <section className="wrap max-w-xl py-16">
+      <h1 className="font-display text-4xl text-balance">Your Santa Pass</h1>
+      <p className="mt-4 text-lg leading-8 text-ink-soft">{message}</p>
+      <Button href="/pay" className="mt-6">
+        Back to payment
+      </Button>
+    </section>
   );
 }
 
@@ -22,7 +91,7 @@ function PassReadyBody() {
   const [copied, setCopied] = useState(false);
   const [platform] = useState(() => detectPlatform());
   useEffect(() => {
-    if (!pass) return;
+    if (!pass?.preview) return;
     void registerPreviewOrder(pass.email, pass.code).then(() => {
       if (!pass.deviceLabel) return;
       void syncOrderDetails({
@@ -53,10 +122,12 @@ function PassReadyBody() {
         title="Your code is ready"
         lede={`Keep this for ${pass.email}. Activate it on the one device you want Santa to call. The date and time come after that.`}
       />
-      <PreviewNote>
-        This is not a paid pass. It lives in this browser until you discard it or clear site data. A real code is
-        created on the server only after Stripe confirms payment.
-      </PreviewNote>
+      {pass.preview ? (
+        <p className="max-w-2xl text-base leading-7 text-ink-soft">
+          This is a preview code from before payment was connected. A paid code is created only after Stripe confirms
+          payment.
+        </p>
+      ) : null}
       <div className="max-w-xl rounded-[1.8rem] bg-paper p-6 ring-1 ring-gold/50 sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-pine">Activation code</p>
         <p className="mt-3 font-mono text-2xl tracking-[0.14em] text-ink sm:text-3xl">{pass.code}</p>

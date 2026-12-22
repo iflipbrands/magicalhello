@@ -14,11 +14,12 @@ export const productConfig = {
   /** One Santa Pass. Checkout does not charge a card until Stripe is approved. */
   priceCents: 999,
   codePrefix: "HELLO",
+  giftPrefix: "GIFT",
   session: {
     /** LemonSlice starter capacity. Raise this if the plan changes. */
     maxSimultaneous: 3,
     durationSeconds: 240,
-    arrivalWindowMinutes: 10,
+    arrivalWindowMinutes: 5,
     /** Quiet time the live scheduler should keep between provider sessions. */
     bufferMinutes: 2,
     /**

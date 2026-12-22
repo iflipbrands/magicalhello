@@ -1,8 +1,8 @@
 const steps = [
   { id: 1, label: "Basic details" },
   { id: 2, label: "Payment" },
-  { id: 3, label: "Activation" },
-  { id: 4, label: "Time and date" },
+  { id: 3, label: "Waiting room" },
+  { id: 4, label: "Santa call" },
 ] as const;
 
 export type JourneyStep = (typeof steps)[number]["id"];

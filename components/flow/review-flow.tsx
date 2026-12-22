@@ -15,16 +15,6 @@ export function ReviewFlow() {
   );
 }
 
-function callDevice(label: string | null) {
-  if (!label) return "This device";
-  const name = label.replace(/^this /i, "").trim();
-  if (/^ipad$/i.test(name)) return "iPad";
-  if (/^iphone$/i.test(name)) return "iPhone";
-  if (/^android device$/i.test(name)) return "Android device";
-  if (/^computer$/i.test(name)) return "Computer";
-  return name.charAt(0).toUpperCase() + name.slice(1);
-}
-
 function ReviewBody() {
   const router = useRouter();
   const pass = useSyncExternalStore(subscribePass, getPassSnapshot, getServerPassSnapshot);
@@ -35,7 +25,7 @@ function ReviewBody() {
     ...(pass.parentName ? [["Your name", pass.parentName]] : []),
     ...(pass.location ? [["Zip code", pass.location]] : []),
     ...(pass.santa ? [["Santa", pass.santa === "black" ? "Black Santa" : "Santa"]] : []),
-    ["Device", callDevice(pass.deviceLabel)],
+    ["Call", "Phone, tablet, or computer"],
   ];
 
   return (
@@ -73,7 +63,13 @@ function ReviewBody() {
             event.preventDefault();
             if (!accepted) return;
             saveConsent();
-            router.push("/hello");
+            void fetch("/api/call/appointment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ code: pass.code, consent: true }),
+            }).then((response) => {
+              if (response.ok) router.push("/hello");
+            });
           }}
         >
           <label className="flex items-start gap-3 rounded-[1.4rem] bg-blush p-4 text-sm leading-6 ring-1 ring-red/10">

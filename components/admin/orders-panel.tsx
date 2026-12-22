@@ -98,9 +98,23 @@ export function OrdersPanel() {
             <TextInput value={reason} onChange={(event) => setReason(event.target.value)} />
           </Field>
           {notice ? <p className="font-semibold text-pine">{notice}</p> : null}
+          {(data.problems ?? []).length > 0 ? (
+            <div className="rounded-2xl bg-cream p-4">
+              <h3 className="text-2xl">Call problems</h3>
+              <ul className="mt-3 grid gap-3">
+                {(data.problems ?? []).map((problem) => (
+                  <li key={problem.id} className="rounded-2xl bg-paper p-3">
+                    <p className="font-mono text-sm">{problem.code}</p>
+                    <p className="mt-1 text-sm leading-6 text-ink-soft">{problem.note}</p>
+                    <p className="mt-1 text-sm text-ink-soft">{new Date(problem.createdAt).toLocaleString()}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {orders.length === 0 ? (
             <p className="leading-7 text-ink-soft">
-              No orders yet. A preview pass shows up here after it is created on this machine.
+              No orders yet. A paid Santa Pass shows up here after Stripe confirms payment.
             </p>
           ) : (
             orders
@@ -174,9 +188,9 @@ function OrderCard({
                   </Button>
                 </div>
               ) : null}
-              {license.status === "revoked" ? (
+              {license.status === "revoked" || license.status === "used" ? (
                 <Button type="button" variant="secondary" className="mt-3" disabled={busy} onClick={() => onReissue(license.id)}>
-                  Issue a replacement
+                  {license.status === "used" ? "Give another try" : "Issue a replacement"}
                 </Button>
               ) : null}
             </li>

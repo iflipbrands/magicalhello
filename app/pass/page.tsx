@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
-import { PassReady } from "@/components/flow/pass-ready";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Your Santa Pass" };
-
-export default function PassPage() {
-  return <PassReady />;
+export default async function PassPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ checkout?: string }>;
+}) {
+  const checkout = (await searchParams).checkout?.trim();
+  redirect(checkout ? `/waiting?checkout=${encodeURIComponent(checkout)}` : "/waiting");
 }
